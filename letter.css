@@ -1,0 +1,65 @@
+.couple-play{position:fixed;left:12px;bottom:3px;z-index:3;background:none;padding:0;width:88px;height:57px;touch-action:manipulation}
+#app:has(#login.active) .couple-play,body:has(dialog[open]) .couple-play,body:has(.modal-back.show) .couple-play{display:none}
+.love-couple{position:relative;width:100%;height:100%;pointer-events:none}
+.person{position:absolute;bottom:0;width:40%;height:100%;transition:transform .65s ease}
+.person.sonya{left:9%;height:94%}.person.petya{right:8%}.person svg{width:100%;height:100%;overflow:visible}
+.limb,.head,.body{transform-box:fill-box;transform-origin:center top}
+.phone,.laptop{display:none}
+.reaction{position:absolute;left:43%;top:-4px;font:900 16px Georgia,serif;color:#a44168}
+[data-scene="walk"] .person{animation:duo-stroll 4s ease-in-out infinite alternate}
+[data-scene="walk"] .leg{animation:little-step .43s ease-in-out infinite alternate}
+[data-scene="walk"] .leg.right{animation-direction:alternate-reverse}
+[data-scene="hug"] .sonya{transform:translateX(30%) rotate(9deg)}[data-scene="hug"] .petya{transform:translateX(-32%) rotate(-8deg)}
+[data-scene="hug"] .sonya .arm.right,[data-scene="wave"] .sonya .arm.right{transform:rotate(-69deg)}
+[data-scene="hug"] .petya .arm.left{transform:rotate(69deg)}
+[data-scene="bicker"] .person{animation:little-grumble .42s ease-in-out infinite alternate}
+[data-scene="bicker"] .petya{animation-direction:alternate-reverse}
+[data-scene="wave"] .petya .arm.right{animation:little-wave .4s ease-in-out infinite alternate}
+[data-scene="petya-phone"] .petya .phone,[data-scene="sonya-phone"] .sonya .phone,[data-scene="petya-laptop"] .petya .laptop,[data-scene="sonya-laptop"] .sonya .laptop{display:block}
+:is([data-scene="petya-laptop"],[data-scene="petya-phone"]) .petya,:is([data-scene="sonya-laptop"],[data-scene="sonya-phone"]) .sonya{transform:translateY(4%) scaleY(.88);transform-origin:bottom}
+:is([data-scene="petya-laptop"],[data-scene="petya-phone"]) .petya .leg,:is([data-scene="sonya-laptop"],[data-scene="sonya-phone"]) .sonya .leg{transform:rotate(-45deg) scaleY(.78)}
+@keyframes duo-stroll{from{translate:-6px}to{translate:8px}}
+@keyframes little-step{from{transform:rotate(-15deg)}to{transform:rotate(15deg)}}
+@keyframes little-grumble{to{transform:translateY(-2px) rotate(8deg)}}
+@keyframes little-wave{from{transform:rotate(-105deg)}to{transform:rotate(-137deg)}}
+.love-letter{width:min(94vw,475px);max-height:90dvh;overflow:auto;border:1px solid #d9c5c0;border-radius:21px;padding:clamp(17px,5vw,30px);background:#f8efe4;color:#492f37;box-shadow:0 22px 90px #27142538}
+.love-letter::backdrop{background:#30243599;backdrop-filter:blur(4px)}
+.love-letter header,.letter-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.love-letter h2{font:normal clamp(26px,6vw,35px)/1.1 Georgia,serif;letter-spacing:-1px;margin:0}
+.letter-close{border:1px solid #d5bdb6;border-radius:100%;color:#694c50;background:transparent;font-size:22px;width:36px;height:36px;flex:none}
+.letter-sheet{position:relative;margin:20px 1px 18px;padding:24px 20px 16px;background:#fffaf0;border:1px solid #e2d3bd;box-shadow:2px 4px 0 #eadcc9,0 8px 18px #49352917;transform:rotate(-.6deg)}
+.letter-sheet label,.letter-sign{display:block;font:italic 21px/1.5 Georgia,serif;color:#634653}
+.letter-sheet textarea{display:block;box-sizing:border-box;width:100%;height:165px;padding:0;margin:10px 0;border:0;border-radius:0;resize:vertical;color:#442f38;font:italic 18px/28px Georgia,serif;background:repeating-linear-gradient(transparent 0 27px,#ded1bb 27px 28px);caret-color:#ac435a}
+.letter-sheet textarea:focus-visible{outline:1px dashed #b98a94;outline-offset:4px}
+.letter-sign{text-align:right}.letter-sign i{color:#a34159}
+.letter-sheet.writing .letter-sign i{display:inline-block;animation:quill-bob .24s ease infinite alternate}
+@keyframes quill-bob{to{transform:rotate(-17deg) translateY(-2px)}}
+.letter-count,.letter-status{font-size:13px;color:#725762}.letter-status{margin:12px 0 0;line-height:1.5}.letter-status:empty{display:none}
+.love-letter [hidden]{display:none!important}
+.letter-theatre{height:180px;position:relative;margin-top:12px;border-bottom:1px solid #cfb7a4;background:radial-gradient(ellipse at 50% 100%,#e5cfb670,transparent 70%);overflow:hidden}
+.letter-theatre .love-couple{position:absolute;inset:0}
+.letter-theatre .person{width:26%;height:57%;bottom:3px}.letter-theatre .sonya{left:4%;height:54%}.letter-theatre .petya{right:5%}
+.letter-envelope{position:absolute;z-index:1;left:17%;top:40%;width:46px;height:30px;background:#c98078;border:1px solid #ae6a66;border-radius:3px;transform:rotate(-8deg)}
+.letter-envelope i{position:absolute;inset:-18px 3px 3px;background:repeating-linear-gradient(#fff6dc 0 5px,#decbaa 5px 6px);transform-origin:bottom}
+.letter-envelope b{position:absolute;inset:0;background:#e7aaa0;clip-path:polygon(0 0,50% 65%,100% 0);transform-origin:top}
+.letter-envelope em{position:absolute;left:41%;top:27%;color:#92394d;font:14px Georgia,serif}
+.throw-letter .letter-envelope i{animation:fold-page .85s both}
+.throw-letter .letter-envelope b{animation:close-flap .5s .72s both}
+.throw-letter .letter-envelope em{animation:stamp-heart .2s 1.15s both}
+.throw-letter .letter-envelope{animation:fly-envelope 1.15s 1.45s both}
+.throw-letter .sonya .arm.right{animation:throw-arm .52s 1.3s}
+.throw-letter .petya .body{animation:bonk .55s 2.2s}
+@keyframes fold-page{to{transform:translateY(8px) scaleY(.42);opacity:0}}
+@keyframes close-flap{from{transform:scaleY(-1)}to{transform:scaleY(1)}}
+@keyframes stamp-heart{from{opacity:0;transform:scale(2)}to{opacity:1;transform:scale(1)}}
+@keyframes fly-envelope{0%{left:17%;top:40%;rotate:0deg}20%{left:24%;top:13%;rotate:-25deg}55%{left:51%;top:4%;rotate:120deg}80%{left:74%;top:51%;rotate:245deg}100%{left:69%;top:77%;rotate:195deg}}
+@keyframes throw-arm{35%{transform:rotate(40deg)}70%{transform:rotate(-126deg)}}
+@keyframes bonk{35%{transform:rotate(20deg) translate(4px,3px)}70%{transform:rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.love-couple *,.letter-sheet *,.letter-theatre *{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
+.couple-play{animation:cross-page 48s ease-in-out infinite alternate}
+.couple-play:hover,.couple-play:focus-visible{animation-play-state:paused}
+@keyframes cross-page{0%,12%{transform:translateX(0)}45%,58%{transform:translateX(calc(44vw - 50px))}88%,100%{transform:translateX(calc(100vw - 162px))}}
+.letter-sheet::after{content:"✒";position:absolute;right:21px;bottom:38px;color:#795248;font:34px/1 Georgia,serif;opacity:0;pointer-events:none}
+.letter-sheet.writing::after{opacity:1;animation:write-nib .3s ease-in-out infinite alternate}
+@keyframes write-nib{from{transform:translate(-2px,-1px) rotate(-12deg)}to{transform:translate(2px,1px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.couple-play,.letter-sheet.writing::after{animation:none}}

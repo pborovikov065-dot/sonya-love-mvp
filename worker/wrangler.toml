@@ -1,0 +1,11 @@
+name = "sonya-love-notifications"
+main = "index.mjs"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sonya-wallet"
+# Set database_id to the ID returned by wrangler d1 create before remote use.
