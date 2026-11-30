@@ -20,4 +20,25 @@ node tools/local.mjs
 
 Статическая страница и анимации работают в браузере. После входа браузер отправляет действия в Cloudflare Worker. Worker проверяет сессию, цену и баланс, записывает операцию в D1 и передаёт письмо или уведомление в Telegram. Повтор одного запроса использует тот же идентификатор операции. Новый баланс появляется после ответа сервера.
 
-В `worker/` находятся исходник Worker, SQL-схема и конфигурация Wrangler. Для будущего релиза нужны привязка D1 `DB`, фактический `database_id`, применённая `schema.sql` и секреты `APP_PASSWORD`, `BOT_TOKEN`, `CHAT_ID`. Пароль аккаунта следует задать в Cloudflare. Клиент GitHub Pages обращается к `sonya-love-notifications.pborovikov065.workers.dev/api`. При переходе с прежней версии сайта публикацию Worker и страницы нужно согласовать. Старый клиент отправляет покупки через другой маршрут.
+## Публикация
+
+Сайт публикуется GitHub Pages из корня ветки `main`. После push GitHub обновляет HTML, CSS и JavaScript по адресу [Соня.Любовь](https://pborovikov065-dot.github.io/sonya-love-mvp/). Worker выпускается отдельно из `worker/`. В настройках Cloudflare для этого Worker оставь автосборку из репозитория сайта отключённой. Предыдущая автосборка загружала статические файлы поверх обработчика.
+
+Перед первым выпуском проверь, существует ли D1 `sonya-wallet`. Если базы ещё нет, создай её через `npx wrangler d1 create sonya-wallet` и внеси полученный `database_id` в `worker/wrangler.toml`. Для существующей базы сначала проверь её схему и баланс и сделай резервную копию. Повторное применение схемы сохраняет имеющийся начальный баланс и операции.
+
+Из корня проекта:
+
+```sh
+npx wrangler d1 execute sonya-wallet --remote --config worker/wrangler.toml --file worker/schema.sql
+npx wrangler secret list --config worker/wrangler.toml
+```
+
+Задай `APP_PASSWORD` через секреты Worker в Cloudflare или интерактивной командой `npx wrangler secret put APP_PASSWORD --config worker/wrangler.toml`. Worker также использует `BOT_TOKEN` и `CHAT_ID`. Сохрани действующие значения, если доставка уже настроена. Вводи недостающие значения через Cloudflare или интерактивный запрос Wrangler.
+
+После настройки базы и секретов:
+
+```sh
+npx wrangler deploy --config worker/wrangler.toml
+```
+
+Для входа на опубликованном сайте используй логин `соня` и пароль из `APP_PASSWORD`. Один баланс доступен с любого устройства после входа. Рабочий Worker и сайт обслуживаются Cloudflare и GitHub Pages независимо от локального сервера.
