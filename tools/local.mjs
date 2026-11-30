@@ -16,14 +16,14 @@ db.exec(await readFile(resolve(root, 'worker/schema.sql'), 'utf8'));
 class Statement {
   constructor(sql, args = []) { this.sql = sql; this.args = args; }
   bind(...args) { return new Statement(this.sql, args); }
-  async first(column) {
+  first(column) {
     const row = db.prepare(this.sql).get(...this.args);
     return (column && row ? row[column] : row) ?? null;
   }
-  async all() {
+  all() {
     return { success: true, results: db.prepare(this.sql).all(...this.args) };
   }
-  async run() {
+  run() {
     const stmt = db.prepare(this.sql);
     if (stmt.columns().length) return this.all();
     const { changes, lastInsertRowid } = stmt.run(...this.args);
@@ -35,8 +35,7 @@ const DB = {
   async batch(statements) {
     db.exec('BEGIN');
     try {
-      const results = [];
-      for (const statement of statements) results.push(await statement.run());
+      const results = statements.map(statement => statement.run());
       db.exec('COMMIT');
       return results;
     } catch (error) {
@@ -84,6 +83,6 @@ const server = createServer(async (incoming, outgoing) => {
   }
 });
 server.listen(port, '127.0.0.1', () => {
-  console.log('Локальный сайт ' + origin);
+  console.log('Локальный сайт http://127.0.0.1:' + server.address().port);
   if (!process.env.APP_PASSWORD) console.log('Вход: соня / ' + password);
 });

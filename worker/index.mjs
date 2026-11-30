@@ -1,3 +1,5 @@
+import { characters, clothingSlots, items, slots } from '../wardrobe-catalog.js';
+
 const ORIGIN = 'https://pborovikov065-dot.github.io';
 const products = new Map([
   ['kiss', ['Поцелуй', 10]], ['hug', ['Обнимашки', 15]],
@@ -17,9 +19,13 @@ async function readState(db, day) {
   const row = await db.prepare(`SELECT
     (SELECT balance_after FROM actions ORDER BY rowid DESC LIMIT 1) AS balance,
     MAX(CASE WHEN kind='bonus' THEN day ELSE '' END) AS bonusDate,
-    COALESCE(SUM(CASE WHEN kind='earn' AND day=? THEN delta ELSE 0 END),0) AS earnedToday
+    COALESCE(SUM(CASE WHEN kind='earn' AND day=? THEN delta ELSE 0 END),0) AS earnedToday,
+    (SELECT json_group_array(product) FROM actions WHERE kind='wardrobe-buy') AS owned,
+    (SELECT json_group_object(character, json(outfit)) FROM wardrobe_looks) AS looks
     FROM actions`).bind(day).first();
-  return {...row, earnDay:day, today:day};
+  const {owned, looks, ...wallet} = row;
+  return {...wallet, earnDay:day, today:day,
+    wardrobe:{owned:JSON.parse(owned), looks:JSON.parse(looks)}};
 }
 
 async function login(request, env, body, day) {
@@ -54,6 +60,11 @@ function parseAction(body) {
     case 'purchase': {
       const product = products.get(body.productId);
       if (product) return {delta:-product[1], product:body.productId};
+      break;
+    }
+    case 'wardrobe-buy': {
+      const item = items.get(body.itemId);
+      if (item?.price > 0) return {delta:-item.price, product:item.id};
       break;
     }
     case 'letter': {
@@ -95,27 +106,72 @@ async function apply(env, body, day) {
     return fail(400, 'Некорректные данные действия.');
   const {delta, product='', letter=''} = act;
   const kind = body.type;
-  // In one SQLite statement, read current balance, enforce the rules and append once.
-  await env.DB.prepare(`INSERT INTO actions(request_id,kind,day,delta,product,letter,delivery,balance_after)
+  const notify = kind === 'purchase' || kind === 'letter';
+  // A wardrobe purchase is both the debit and the ownership record.
+  // The partial unique index also blocks duplicate purchases with a different request ID.
+  const inserted = await env.DB.prepare(`INSERT INTO actions(request_id,kind,day,delta,product,letter,delivery,balance_after)
     SELECT ?,?,?,?,?,?,?,balance_after+? FROM (SELECT balance_after FROM actions ORDER BY rowid DESC LIMIT 1)
     WHERE balance_after+?>=0
       AND (?!='bonus' OR NOT EXISTS(SELECT 1 FROM actions WHERE day=? AND kind='bonus'))
       AND (?!='earn' OR ?+(SELECT COALESCE(SUM(delta),0) FROM actions WHERE day=? AND kind='earn')<=200)
-    ON CONFLICT(request_id) DO NOTHING`).bind(id,kind,day,delta,product,letter,
-      delta<0?'pending':'none',delta,delta,kind,day,kind,delta,day).run();
+    ON CONFLICT DO NOTHING`).bind(id,kind,day,delta,product,letter,
+      notify?'pending':'none',delta,delta,kind,day,kind,delta,day).run();
   const row = await env.DB.prepare('SELECT * FROM actions WHERE request_id=?').bind(id).first();
+  if (!row && kind === 'wardrobe-buy' && await env.DB.prepare(
+    "SELECT 1 FROM actions WHERE kind='wardrobe-buy' AND product=?"
+  ).bind(product).first()) {
+    return Response.json({ok:true, state:await readState(env.DB,day), purchased:false});
+  }
   if (!row || row.kind!==kind || row.delta!==delta || row.product!==product || row.letter!==letter) {
     const error = row ? 'Этот запрос уже использован.' : kind==='bonus' ? 'Бонус уже получен.'
       : kind==='earn' ? 'Достигнут дневной лимит.' : 'Недостаточно сонек.';
     return fail(409,error,await readState(env.DB,day));
   }
   let notification;
-  if (delta<0) {
+  if (notify) {
     if (row.delivery==='pending') await deliver(env,id).catch(() => {});
     notification = await env.DB.prepare('SELECT delivery FROM actions WHERE request_id=?').bind(id).first('delivery');
   }
   return Response.json({ok:true,state:await readState(env.DB,day),notification,
+    purchased:kind==='wardrobe-buy' ? inserted.meta.changes > 0 : undefined,
     delivered:notification===undefined?undefined:notification==='sent'});
+}
+
+const isRecord = value => value && typeof value === 'object' && !Array.isArray(value);
+
+async function saveLooks(db, body, day) {
+  if (!isRecord(body.looks) || !Object.keys(body.looks).length)
+    return fail(400, 'Выбери образ для сохранения.');
+  const looks = {};
+  const paid = new Set();
+  for (const [character, outfit] of Object.entries(body.looks)) {
+    if (!characters.includes(character) || !isRecord(outfit))
+      return fail(400, 'Неизвестный персонаж или образ.');
+    if (Object.hasOwn(outfit, 'costume') && clothingSlots.some(slot => Object.hasOwn(outfit, slot)))
+      return fail(400, 'Костюм занимает слоты верха, низа и обуви.');
+    looks[character] = {};
+    for (const [slot, id] of Object.entries(outfit)) {
+      const item = items.get(id);
+      if (!slots.includes(slot) || !item || (item.category !== slot && !(slot === 'costume' && item.category === 'pair')))
+        return fail(400, 'В образе есть неизвестная вещь или неверный слот.');
+      if (item.price) paid.add(id);
+      if (!item.standard) looks[character][slot] = id;
+    }
+  }
+  // One upsert saves a pair together. The ownership check is part of the same statement.
+  const saved = await db.prepare(`INSERT INTO wardrobe_looks(character,outfit)
+    SELECT key,value FROM json_each(?)
+    WHERE NOT EXISTS (
+      SELECT 1 FROM json_each(?) AS wanted
+      WHERE NOT EXISTS (
+        SELECT 1 FROM actions WHERE kind='wardrobe-buy' AND product=wanted.value
+      )
+    )
+    ON CONFLICT(character) DO UPDATE SET outfit=excluded.outfit
+    RETURNING character`).bind(JSON.stringify(looks),JSON.stringify([...paid])).all();
+  const state = await readState(db,day);
+  if (!saved.results.length) return fail(409, 'Сначала купи вещи для этого образа.', state);
+  return Response.json({ok:true,state});
 }
 
 async function route(req,env) {
@@ -129,6 +185,7 @@ async function route(req,env) {
     return fail(401,'Войди в аккаунт.');
   if (path==='/api/state' && req.method==='GET') return Response.json({ok:true,state:await readState(env.DB,day)});
   if (path==='/api/action' && req.method==='POST') return apply(env,await json(req),day);
+  if (path==='/api/wardrobe/look' && req.method==='POST') return saveLooks(env.DB,await json(req),day);
   return fail(404,'Маршрут не найден.');
 }
 

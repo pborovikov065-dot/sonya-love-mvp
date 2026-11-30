@@ -1,3 +1,6 @@
+import { makeLoveCouple } from './characters.js';
+import { sendLoveLetter } from './wallet.js';
+
 (() => {
   const dialog = document.createElement('dialog');
   dialog.className = 'love-letter';
@@ -22,7 +25,7 @@
   const theatre = dialog.querySelector('.letter-theatre');
   const status = dialog.querySelector('.letter-status');
   const count = dialog.querySelector('.letter-count');
-  const couple = window.makeLoveCouple();
+  const couple = makeLoveCouple();
   theatre.append(couple);
   let busy = false;
   const pendingKey = 'sonya_pending_letter';
@@ -86,7 +89,7 @@
     try {
       pending = {text:message, id:requestId};
       sessionStorage.setItem(pendingKey, JSON.stringify(pending));
-      const result = await window.sendLoveLetter(message, requestId);
+      const result = await sendLoveLetter(message, requestId);
       sent = true;
       pending = undefined;
       sessionStorage.removeItem(pendingKey);

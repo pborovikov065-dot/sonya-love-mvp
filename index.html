@@ -30,11 +30,64 @@
 .destination-list span{display:inline-flex;align-items:center;padding:8px 10px;border-radius:999px;background:#fff;border:1px solid #eadff0;color:#765f88;font-size:12px;font-weight:800}.secret-mark{position:fixed;right:14px;bottom:10px;z-index:4;background:#ffffffbd;border:1px solid var(--line);border-radius:50%;height:42px;width:42px;color:#9b83bf;font-size:20px}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#392c46;color:#fff;padding:13px 18px;border-radius:14px;box-shadow:var(--shadow);transition:.25s;z-index:10;max-width:calc(100vw - 32px);font-size:14px}.toast.show{opacity:1;transform:translate(-50%,0)}.modal-back{position:fixed;inset:0;background:#2e213a70;display:none;align-items:center;justify-content:center;padding:20px;z-index:9}.modal-back.show{display:flex}.modal{max-width:400px;width:100%;text-align:center;background:#fff;border-radius:24px;padding:28px;box-shadow:0 20px 70px #25122c44}.modal .symbol{width:60px;height:60px;font-size:28px}.footer{text-align:center;color:#9c8ba6;font-size:12px;padding:20px 0 0}.hidden{display:none!important}
 @media(max-width:720px){.memory{grid-template-columns:1fr}.wrap{padding:18px 15px 70px}.topbar{margin-bottom:22px}.welcome{grid-template-columns:1fr}.hero-card{min-height:220px}.days-card{min-height:180px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.nav-card{min-height:120px}.products{grid-template-columns:repeat(2,1fr);gap:10px}.product{padding:15px;min-height:235px}.product-foot{align-items:flex-start;flex-direction:column}.product .btn{width:100%}.memory{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.auth{margin-top:3vh}}
 @media(max-width:390px){.products{grid-template-columns:1fr}.product{min-height:0}.product-foot{flex-direction:row;align-items:center}.product .btn{width:auto}.auth-actions{flex-direction:column}}
-</style><link rel="stylesheet" href="letter.css"></head>
+</style><link rel="stylesheet" href="letter.css">
+<link rel="stylesheet" href="wardrobe.css">
+</head>
 <body><div id="app"><div class="decor"></div><main class="wrap">
 <section id="login" class="screen active"><div class="auth"><div class="brand">SONYA · LOVE ARCHIVE</div><div class="panel" style="margin-top:20px"><div class="symbol">♡</div><div class="eyebrow">доступ только для одной девушки</div><h1>Кажется,<br>это про тебя.</h1><p>Маленькое секретное место, которое я сделал специально для тебя.</p><div class="riddle">🕵️ <strong>Дело № 001</strong><br>Логин — то, как я могу ласково тебя назвать.<br>Введи наш код доступа.</div><form id="loginForm"><div class="field"><label for="loginName">СЕКРЕТНОЕ ИМЯ</label><input id="loginName" autocomplete="off" placeholder="Твоё прозвище" required></div><div class="field"><label for="loginPass">КОД ДОСТУПА</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Код доступа" required></div><div class="auth-actions"><button class="btn" type="submit">Открыть архив ↗</button><button class="btn secondary" id="hintBtn" type="button">Подсказка</button></div><div class="error" id="loginError" aria-live="polite"></div></form><div class="tiny">Сделано с любовью. Для Сони.</div></div></div></section>
-<section id="home" class="screen"><div class="topbar"><div class="brand">SONYA · LOVE ARCHIVE</div><div class="balance-pill">💜 <span data-balance>—</span> сонек</div></div><div class="welcome"><div class="hero-card"><div class="eyebrow">личный архив открыт</div><h1>Привет,<br>Соня 💜</h1><p>Здесь собраны маленькие штуки, которые я сделал для тебя.</p><div class="bonus"><button class="btn" id="bonusBtn">Забрать бонус +5</button><span class="tiny" id="bonusStatus">Ежедневный бонус</span></div></div><div class="days-card"><div><div class="eyebrow">наша история</div><div class="days" id="daysCount">—</div><div class="day-label">дней вместе</div></div><p style="font-size:13px;margin:15px 0 0">И это только начало. ♡</p></div></div><div class="section-head"><div><div class="eyebrow">выбирай настроение</div><h2>Куда заглянем?</h2></div><span class="tiny">маленький мир для двоих</span></div><div class="grid"><button class="nav-card" data-go="shop"><span class="icon">🛍️</span><strong>Магазин</strong><span>Обменять соньки на приятности</span></button><button class="nav-card" data-go="about"><span class="icon">💌</span><strong>О тебе</strong><span>То, что хочется сказать</span></button><button class="nav-card" data-go="earn"><span class="icon">🎮</span><strong>Заработать</strong><span>Соньки сами себя не накликают</span></button><button class="nav-card" data-go="secret"><span class="icon">🔐</span><strong>Секретик</strong><span>Не всё так просто</span></button></div><div class="footer">сделано вручную, с большим чувством ♡</div></section>
+<section id="home" class="screen"><div class="topbar"><div class="brand">SONYA · LOVE ARCHIVE</div><div class="balance-pill">💜 <span data-balance>—</span> сонек</div></div><div class="welcome"><div class="hero-card"><div class="eyebrow">личный архив открыт</div><h1>Привет,<br>Соня 💜</h1><p>Здесь собраны маленькие штуки, которые я сделал для тебя.</p><div class="bonus"><button class="btn" id="bonusBtn">Забрать бонус +5</button><span class="tiny" id="bonusStatus">Ежедневный бонус</span></div></div><div class="days-card"><div><div class="eyebrow">наша история</div><div class="days" id="daysCount">—</div><div class="day-label">дней вместе</div></div><p style="font-size:13px;margin:15px 0 0">И это только начало. ♡</p></div></div><div class="section-head"><div><div class="eyebrow">выбирай настроение</div><h2>Куда заглянем?</h2></div><span class="tiny">маленький мир для двоих</span></div><div class="grid"><button class="nav-card" data-go="shop"><span class="icon">🛍️</span><strong>Магазин</strong><span>Обменять соньки на приятности</span></button><button class="nav-card" data-go="about"><span class="icon">💌</span><strong>О тебе</strong><span>То, что хочется сказать</span></button><button class="nav-card" data-go="earn"><span class="icon">🎮</span><strong>Заработать</strong><span>Соньки сами себя не накликают</span></button><button class="nav-card" data-go="secret"><span class="icon">🔐</span><strong>Секретик</strong><span>Не всё так просто</span></button><button class="nav-card" data-go="wardrobe"><span class="icon" aria-hidden="true">👚</span><strong>Гардероб</strong><span>Примерить образы для двоих</span></button></div><div class="footer">сделано вручную, с большим чувством ♡</div></section>
 <section id="shop" class="screen"><button class="back" data-go="home">← Назад на главную</button><div class="section-head page-title"><div><div class="eyebrow">обменник нежности</div><h2>Магазин сонек</h2><p>Валюта ненастоящая. Внимание — самое настоящее.</p></div><div class="balance-pill">💜 <span data-balance>—</span> сонек</div></div><div class="promo">✨ СПЕЦПРЕДЛОЖЕНИЕ: два поцелуя — третий в подарок. Условия акции определяет любовь.</div><div class="products" id="productGrid"></div><div style="text-align:center;margin:24px 0"><button class="btn secondary" id="allBtn">Хочу всё!</button></div></section>
+<section id="wardrobe" class="screen" aria-labelledby="wardrobe-title">
+  <button class="back wardrobe-back" data-go="home">← Назад на главную</button>
+  <header class="wardrobe-header">
+    <div>
+      <h1 id="wardrobe-title">Гардероб</h1>
+      <p>Выбери наряд и посмотри, как он сидит.</p>
+    </div>
+    <div class="balance-pill wardrobe-balance">💜 <span data-balance>—</span> сонек</div>
+  </header>
+  <div class="wardrobe-layout">
+    <div class="wardrobe-fitting">
+      <div class="wardrobe-switch" role="group" aria-label="Персонаж">
+        <button type="button" data-character-choice="petya" aria-pressed="true">Петя</button>
+        <button type="button" data-character-choice="sonya" aria-pressed="false">Соня</button>
+      </div>
+      <div class="wardrobe-preview-area">
+        <button class="wardrobe-preview" type="button" aria-label="Оживить примерку">
+          <span class="love-couple" aria-hidden="true"></span>
+          <span class="wardrobe-play-icon" aria-hidden="true">▶</span>
+          <span class="wardrobe-sparkles" aria-hidden="true"><i>✦</i><i>♡</i><i>✧</i><i>✦</i><i>♡</i></span>
+        </button>
+        <div class="wardrobe-caption" aria-live="polite">
+          <span class="wardrobe-caption-label"></span>
+          <strong class="wardrobe-look-name"></strong>
+          <span class="wardrobe-cast"></span>
+        </div>
+      </div>
+      <div class="wardrobe-tools">
+        <button type="button" data-wardrobe-tool="random"><span aria-hidden="true">⤨</span> Случайный</button>
+        <button type="button" data-wardrobe-tool="reset"><span aria-hidden="true">↺</span> Стандартный</button>
+      </div>
+      <div class="wardrobe-actions" hidden>
+        <button class="btn wardrobe-confirm" type="button"></button>
+        <button class="wardrobe-cancel" type="button" aria-label="Отменить примерку">×</button>
+      </div>
+      <p class="wardrobe-status" role="status"></p>
+    </div>
+    <div class="wardrobe-catalog">
+      <div class="wardrobe-collection">
+        <h2>Коллекция</h2>
+        <span class="wardrobe-count"></span>
+      </div>
+      <div class="wardrobe-categories" role="group" aria-label="Категории одежды"></div>
+      <div class="wardrobe-category-heading">
+        <h3 class="wardrobe-category-name"></h3>
+        <button class="wardrobe-remove" type="button" hidden>Снять</button>
+      </div>
+      <div class="wardrobe-grid"></div>
+    </div>
+  </div>
+</section>
 <section id="earn" class="screen"><button class="back" data-go="home">← Назад на главную</button><div class="panel clicker"><div class="eyebrow">мини-игра · сердечный труд</div><h2>Лови сердечки</h2><p>Тапай на сердечко и собирай соньки. Лимит — 200 сонек за день.</p><button class="big-heart" id="heartTap" aria-label="Поймать сердечко">♡</button><div style="font-weight:900;font-size:25px"><span id="earnedToday">0</span><span style="font-size:14px;color:var(--muted);font-weight:600"> / 200 сегодня</span></div><div class="progress"><div id="earnProgress"></div></div><div class="tiny">Каждый тап = +1 сонька. Всё честно, почти.</div></div></section>
 <section id="about" class="screen"><button class="back" data-go="home">← Назад на главную</button><article class="story"><div class="eyebrow">это не покупается за соньки</div><h1 style="font-size:clamp(34px,5vw,48px)">Почему ты — особенная.</h1><p>Соня, я сделал это маленькое место, потому что иногда хочется не просто сказать «люблю», а придумать что-то, что можно открыть, потрогать и сохранить.</p><p>Мне очень ценно, что ты веришь в меня и поддерживаешь мои идеи. Рядом с тобой хочется двигаться дальше, становиться лучше и не бросать то, что для меня важно.</p><p>Я люблю в тебе не только красоту. Мне нравится, что ты — это ты: со своим характером, мыслями, привычками и теми маленькими вещами, которые делают тебя именно тобой.</p><p>Я не обещаю, что всё всегда будет идеально. Но хочу вкладываться в нас не только словами — временем, вниманием и поступками.</p><h2 style="margin-top:28px">Спасибо, что ты есть. ♡</h2><div class="memory">
 <div class="memory-card">
@@ -61,7 +114,6 @@
 <section id="secret" class="screen"><button class="back" data-go="home">← Назад на главную</button><article class="story" style="text-align:center;margin-top:18px"><div class="symbol">💜</div><div class="eyebrow">секрет № 1</div><h1>На самом деле,<br>вот что важно.</h1><p>Я тебя очень сильно люблю и ценю. Ты меня вдохновляешь каждый день, и я правда благодарен за то, что ты рядом.</p><p>Прости, что сейчас подарок такой небольшой. Я хочу, чтобы со временем у меня было больше возможностей радовать тебя — не ради цены, а потому что мне хочется делать для тебя приятное.</p><p>И пусть наши отношения становятся только крепче, честнее и лучше. Я люблю тебя. ♡</p><button class="btn" data-go="love-secret">Нашла ещё кое-что →</button></article></section>
 <section id="love-secret" class="screen"><button class="back" data-go="home">← Назад на главную</button><article class="story" style="text-align:center;margin-top:18px"><div class="symbol">✦</div><div class="eyebrow">секретная комната · № 2</div><h1>Ты нашла секрет.</h1><p>Здесь я храню самое важное: своё желание быть рядом, узнавать тебя дальше, смеяться с тобой над ерундой и создавать общие воспоминания.</p><p>Не всё самое ценное можно посчитать в соньках. Например, ты.</p><h2>Я тебя люблю. ♡</h2><button class="btn secondary" data-go="home">Вернуться в наш мир</button></article></section>
 </main><button class="secret-mark" id="secretHeart" aria-label="Скрытая пасхалка">♡</button><div class="toast" id="toast" role="status"></div><div class="modal-back" id="modalBack"><div class="modal"><div class="symbol" id="modalIcon">💌</div><h2 id="modalTitle">Заказ оформлен!</h2><p id="modalText">Скоро исполню ❤️</p><button class="btn" id="modalClose">Ура ♡</button></div></div></div>
-<script src="wallet.js"></script>
-<script src="characters.js"></script>
-<script src="letter.js"></script>
+<script type="module" src="wardrobe.js"></script>
+<script type="module" src="letter.js"></script>
 </body></html>

@@ -10,11 +10,15 @@ let token = localStorage.getItem('sonya_session') || '';
 let wallet;
 let toastTimer;
 let revision = 0;
+let refreshSequence = 0;
+let lastRenderedRefresh = 0;
 let busyBonus = false;
 let pendingTaps = Number(sessionStorage.getItem('sonya_queued_taps')) || 0;
 let sendingTaps = false;
+const walletListeners = new Set();
+const wardrobeChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('sonya-wardrobe') : null;
 
-function toast(message) {
+export function toast(message) {
   const el = $('#toast');
   el.textContent = message;
   el.classList.add('show');
@@ -26,11 +30,17 @@ function go(id) {
   const next = wallet || id === 'login' ? id : 'login';
   $$('.screen').forEach(screen => screen.classList.toggle('active', screen.id === next));
   window.scrollTo({top:0, behavior:'smooth'});
+  if (next === 'wardrobe') refresh().catch(error => toast(error.message));
 }
 
-function renderWallet(state) {
+export function onWalletChange(listener) {
+  walletListeners.add(listener);
+  listener(wallet);
+}
+
+function renderWallet(state, fromRefresh = false) {
   wallet = state;
-  revision++;
+  if (!fromRefresh) revision++;
   $$('[data-balance]').forEach(el => el.textContent = state.balance);
   const claimed = state.bonusDate === state.today;
   $('#bonusBtn').disabled = claimed || busyBonus;
@@ -39,6 +49,7 @@ function renderWallet(state) {
   $('#earnedToday').textContent = earned;
   $('#earnProgress').style.width = (earned / 200 * 100) + '%';
   $('#heartTap').disabled = earned >= 200;
+  walletListeners.forEach(listener => listener(state));
 }
 
 async function request(path, body) {
@@ -60,8 +71,10 @@ async function request(path, body) {
   if (response.status === 401 && path !== '/login') {
     token = '';
     wallet = undefined;
+    revision++;
     localStorage.removeItem('sonya_session');
     go('login');
+    walletListeners.forEach(listener => listener(undefined));
   }
   if (result.state) renderWallet(result.state);
   const error = new Error(result.error || 'Сервер не подтвердил действие. Попробуй ещё раз.');
@@ -74,20 +87,28 @@ async function request(path, body) {
 async function refresh() {
   if (!token) return;
   const current = revision;
+  const sequence = ++refreshSequence;
   const result = await request('/state');
-  if (revision === current) renderWallet(result.state);
+  if (revision === current && sequence > lastRenderedRefresh) {
+    lastRenderedRefresh = sequence;
+    renderWallet(result.state, true);
+  }
 }
 
 let actionQueue = Promise.resolve();
-function act(payload, requestId) {
+function queueWalletRequest(path, payload) {
   const run = async () => {
-    const result = await request('/action', {...payload, requestId});
+    const result = await request(path, payload);
     renderWallet(result.state);
     return result;
   };
   const job = actionQueue.then(run);
   actionQueue = job.catch(() => {});
   return job;
+}
+
+function act(payload, requestId) {
+  return queueWalletRequest('/action', {...payload, requestId});
 }
 
 // An interrupted purchase keeps its operation ID when the button is pressed again.
@@ -105,10 +126,24 @@ async function rememberedAction(key, payload) {
   }
 }
 
-window.sendLoveLetter = async function(text, requestId) {
+export async function sendLoveLetter(text, requestId) {
   const result = await act({type:'letter', text}, requestId);
   return {...result, notified: result.delivered === true};
-};
+}
+
+export async function buyWardrobeItem(itemId) {
+  const result = await rememberedAction('wardrobe_' + itemId, {type:'wardrobe-buy', itemId});
+  wardrobeChannel?.postMessage('changed');
+  return result;
+}
+
+export async function saveWardrobeLooks(looks) {
+  const result = await queueWalletRequest('/wardrobe/look', {looks});
+  wardrobeChannel?.postMessage('changed');
+  return result;
+}
+
+wardrobeChannel?.addEventListener('message', () => refresh().catch(() => {}));
 
 $('#loginForm').addEventListener('submit', async event => {
   event.preventDefault();
@@ -143,7 +178,7 @@ $('#bonusBtn').addEventListener('click', async () => {
   } catch (error) { toast(error.message); }
   finally {
     busyBonus = false;
-    if (wallet) renderWallet(wallet);
+    if (wallet) $('#bonusBtn').disabled = wallet.bonusDate === wallet.today;
   }
 });
 
@@ -225,10 +260,10 @@ document.addEventListener('keydown', event => {
 window.addEventListener('online', () => {
   if (token) refresh().then(flushTaps).catch(error => toast(error.message));
 });
-// Update the visible balance after purchases on another device or a new day.
+// Keep the outfits and wallet in sync while other devices are using the account.
 setInterval(() => {
   if (wallet && document.visibilityState === 'visible') refresh().catch(() => {});
-}, 60000);
+}, 20000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && token) refresh().catch(error => toast(error.message));
 });

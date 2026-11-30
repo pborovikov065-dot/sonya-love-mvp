@@ -16,3 +16,9 @@ VALUES ('initial-balance', 'opening', '', 1038, 1038);
 
 CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS login_attempts (address TEXT PRIMARY KEY, started INTEGER NOT NULL, attempts INTEGER NOT NULL);
+
+CREATE UNIQUE INDEX IF NOT EXISTS wardrobe_purchase ON actions(product) WHERE kind='wardrobe-buy';
+CREATE TABLE IF NOT EXISTS wardrobe_looks (
+  character TEXT PRIMARY KEY CHECK (character IN ('petya', 'sonya')),
+  outfit TEXT NOT NULL CHECK (json_valid(outfit))
+);
